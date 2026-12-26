@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "Test Case Generator - Task 6",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Body says ok\", () => {",
+              "    pm.expect(pm.response.json().status).to.eql(\"ok\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Is the service running?"
+      }
+    },
+    {
+      "name": "2. Valid requirement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"There is at least one test case\", () => {",
+              "    pm.expect(pm.response.json().test_cases).to.be.an(\"array\").that.is.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Every test case is complete\", () => {",
+              "    pm.response.json().test_cases.forEach((testCase) => {",
+              "        pm.expect(testCase.id).to.match(/^TC-\\d+$/);",
+              "        pm.expect(testCase.type).to.be.oneOf([\"positive\", \"negative\", \"boundary\"]);",
+              "        pm.expect(testCase.steps).to.be.an(\"array\").that.is.not.empty;",
+              "        pm.expect(testCase.expected_result).to.be.a(\"string\").that.is.not.empty;",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/generate-testcases",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "generate-testcases"
+          ]
+        },
+        "description": "Calls the real model, so the wording changes every time. We check the structure, not the exact text.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requirement\": \"The horn shall sound while the horn button is pressed.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Empty requirement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 422\", () => {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"The error points to the requirement field\", () => {",
+              "    const error = pm.response.json().detail[0];",
+              "    pm.expect(error.loc).to.include(\"requirement\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/generate-testcases",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "generate-testcases"
+          ]
+        },
+        "description": "Negative case: must be rejected before the model is called.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"requirement\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. Missing requirement",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 422\", () => {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"The error points to the requirement field\", () => {",
+              "    const error = pm.response.json().detail[0];",
+              "    pm.expect(error.loc).to.include(\"requirement\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/generate-testcases",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "generate-testcases"
+          ]
+        },
+        "description": "Negative case: the field is not sent at all.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
